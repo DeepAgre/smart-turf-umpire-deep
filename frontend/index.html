@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Umpire Studio</title><link rel="stylesheet" href="styles.css?v=bounce-decisions-1"></head>
+<body><header><div class="shell studio-header">
+  <div class="studio-brand"><span class="brand-mark" aria-hidden="true">◉</span><div>
+    <strong>Smart Umpire Studio</strong><span>Clip trimming · pitch calibration · bounce review</span>
+  </div></div>
+  <div class="studio-status"><strong id="studio-recording">No recording selected</strong>
+    <span id="studio-engine"></span></div>
+  <div class="header-actions"><span id="studio-mode" class="status-chip">Ball tracking</span>
+    <button id="studio-fullscreen" title="Fullscreen (F)">⛶ <span>Fullscreen</span></button></div>
+</div></header>
+<main class="shell">
+<h1 class="sr-only">Cricket ball tracking</h1>
+<div id="summary" hidden role="status" aria-label="Delivery summary"></div>
+<p id="result-meta" hidden></p>
+<p id="error" role="alert" hidden></p>
+<section class="studio-panel"><div class="studio-toolbar"><div><span class="step-label">STEP 1</span><h2>Choose a clip</h2></div><button class="primary" id="umpire-replay" hidden>▶ Start Umpire Replay</button></div>
+<p class="section-help">Load a video from this device or choose one already in your library. You can track any time range from the video.</p>
+<div class="recording-picker">
+  <label class="local-video-picker">Load a clip<input type="file" id="upload" accept="video/*" multiple></label>
+  <label>Or choose from your library<select id="recordings"><option value="">Choose a recording</option></select></label>
+  <button id="previous" class="quiet-control" title="Previous video" aria-label="Previous video">‹</button><button id="next" class="quiet-control" title="Next video" aria-label="Next video">›</button>
+</div>
+<div id="replay-view">
+  <div class="replay-layout">
+    <div class="replay-main"><div id="replay-stage">
+      <video id="player" controls playsinline preload="metadata"></video>
+      <canvas id="replay-overlay" hidden aria-hidden="true"></canvas>
+      <div id="replay-verdict" hidden role="status"></div>
+    </div>
+  <div id="replay-controls" hidden>
+    <div class="seek-row"><input id="replay-seek" type="range" step="0.001" aria-label="Seek within delivery"><output id="replay-time">0:00 / 0:00</output></div>
+    <div class="media-bar">
+      <button id="replay-prev" title="Previous delivery (←)" aria-label="Previous delivery">⏮</button>
+      <button id="replay-repeat" title="Replay delivery (R)" aria-label="Replay current delivery">↻</button>
+      <button id="replay-play" class="primary" title="Play or pause (Space)" aria-label="Pause">❚❚</button>
+      <button id="replay-next" title="Next delivery (→)" aria-label="Next delivery">⏭</button>
+      <button id="replay-fullscreen" title="Fullscreen (F)" aria-label="Fullscreen replay">⛶</button>
+      <details class="replay-settings"><summary>Settings</summary>
+        <label>Playback speed<select id="replay-speed"><option value="auto">0.85× default</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1.0×</option><option value="1.25">1.25×</option></select></label>
+        <label><input id="replay-auto-next" type="checkbox" role="switch" checked> Auto next</label>
+        <label><input id="replay-trail" type="checkbox" role="switch" checked> Trajectory</label>
+        <label><input id="replay-pitch" type="checkbox" role="switch" checked> Pitch boundaries</label>
+        <label><input id="replay-zoom" type="checkbox" role="switch" checked> Bounce close-up</label>
+        <label><input id="replay-slow" type="checkbox" role="switch" checked> Auto slow motion</label>
+      </details>
+      <button id="replay-exit" title="Exit delivery replay">Exit replay</button>
+    </div>
+  </div>
+  </div>
+  <aside id="replay-evidence" hidden aria-label="Bounce camera evidence">
+    <div class="cam-heading"><h3>Bounce Cam</h3><span id="replay-position"></span></div>
+    <div class="cam-feed">
+      <canvas id="replay-closeup" hidden aria-label="Synchronized bounce close-up"></canvas>
+      <p id="replay-contact">Select a delivery to view bounce evidence.</p>
+    </div>
+    <div id="replay-measurements"></div>
+    <button id="replay-bounce" disabled>↻ Replay Bounce</button>
+    <div id="bounce-frame-controls" class="bounce-frame-controls" hidden>
+      <button id="bounce-prev" aria-label="Previous source frame">−1 frame</button>
+      <button id="bounce-exact">Contact frame</button>
+      <button id="bounce-next" aria-label="Next source frame">+1 frame</button>
+    </div>
+  </aside>
+  </div>
+  <nav id="replay-timeline" aria-label="Delivery timeline" hidden></nav>
+</div>
+<img id="camera-preview" hidden alt="Live camera preview"><p id="meta">Choose a recording or connect a camera.</p>
+<section class="clip-panel"><div class="studio-toolbar"><div><span class="step-label">STEP 2</span><h2>Choose the clip time range</h2></div><strong id="clip-duration">No clip range selected</strong></div>
+<p class="section-help">Play or seek the video, then set the start and end from the current playhead. You can also type exact times in seconds. Only this section of the source video will be analyzed.</p>
+<div class="clip-trimmer">
+  <div class="row"><label>Start (seconds)<input id="clip-start" type="number" min="0" step="0.1" value="0"></label><button id="mark-clip-start">Set start at playhead</button></div>
+  <div class="row"><label>End (seconds)<input id="clip-end" type="number" min="0" step="0.1" value="0"></label><button id="mark-clip-end">Set end at playhead</button></div>
+  <div class="row"><button id="preview-clip">Preview selected clip</button><span id="clip-range-help" class="muted">Select at least 1 second of video.</span></div>
+</div>
+</section>
+<details id="studio-library" class="advanced-tools" hidden><summary>Advanced tools and recording library</summary>
+<a class="studio-link" href="/app/annotate.html">Open Ball Annotation Studio</a>
+<div class="row"><button id="camera">Connect camera</button><button id="disconnect" hidden>Disconnect camera</button></div>
+<details><summary>Manage recordings</summary><div id="library" aria-label="Recordings"></div></details>
+<div class="batch-tools"><div id="batch-recordings" aria-label="Select recordings to analyse"></div>
+<button id="review-selected" disabled>Analyse selected recordings</button>
+<button id="stop-batch" hidden>Stop batch</button><p id="batch-status" role="status"></p></div>
+
+<div class="row">
+<label>Delivery<select id="delivery"><option value="">Choose a delivery</option></select></label>
+<button id="replay">Replay delivery</button></div>
+</details></section>
+<section class="setup-panel"><div class="studio-toolbar"><div><span class="step-label">STEP 3</span><h2>Calibrate the pitch</h2></div><span id="calStatus" class="calibration-state"></span></div><details id="calibration-details" open><summary>Set or update pitch calibration</summary><p>Use a clear frame from this camera view. Click both ends of the middle line, then mark four pitch corners starting at the bowler’s end. The bowler-end midpoint guides the search for the released ball.</p>
+<button id="capture">Use current video frame</button><button id="clip-start-frame">Use selected clip start frame</button><canvas id="canvas" hidden aria-label="Calibration frame"></canvas>
+<p id="step" aria-live="polite"></p><div class="row"><button id="undo">Undo point</button><button id="clear">Redraw line</button>
+<span>Close or unclear contact can require review.</span></div>
+<div class="row"><label><input id="verified" type="checkbox"> I checked the pitch line and sides</label><button id="save">Save calibration</button></div></details></section>
+<section class="analysis-panel"><div class="studio-toolbar"><div><span class="step-label">STEP 4</span><h2>Analyze the selected clip</h2></div><strong id="status" role="status">Ready</strong></div>
+<p class="section-help">Track the ball, estimate its first bounce, and compare that contact with the calibrated middle line and pitch sides. Automatic decisions are provisional until you check the source frames.</p>
+<p id="analysis-error" class="analysis-error" role="alert" hidden></p>
+<div class="row analysis-actions"><button class="primary" id="start">Analyze selected clip</button><button id="redraw-trail" hidden>Update trail from saved detections</button><button id="cancel-tracking" hidden>Cancel tracking</button></div>
+<details class="advanced-tools"><summary>Tracking model and ball colour</summary><div class="row">
+<label for="ball-color">Ball colour</label><select id="ball-color"><option value="any">Any colour (default)</option><option value="lime">Lime green / yellow filter (optional)</option></select>
+<label for="review-model">Ball detector</label><select id="review-model"><option value="y26">YOLO26s · COCO sports-ball base</option><option value="v2">V2 · Existing ball baseline</option><option value="v6">V6 · Experimental</option><option value="friend-pilot">YOLO26s · Friend fine-tune pilot</option><option value="kaggle-round2">YOLO26s · Kaggle round 2 (candidate)</option><option value="kaggle-round3">YOLO26s · Kaggle round 3 (candidate)</option><option value="coco-round4">YOLO26s · COCO round 4 (tracking candidate)</option></select>
+<label for="trajectory-mode">Trail</label><select id="trajectory-mode"><option value="smooth">Smooth trajectory</option><option value="raw">Raw detections</option></select>
+<label><input id="small-ball-search" type="checkbox" checked> Recover small balls with focused searches</label><a class="studio-link" href="/app/annotate.html">Label ball frames</a></div></details>
+<progress id="progress" max="1" value="0"></progress><p id="stats"></p>
+<div id="tracking-review-layout" class="tracking-review-layout">
+<div class="tracking-playback"><video id="tracking-video" controls playsinline hidden aria-label="Selected clip with ball detections, linked tracks and bounce markers"></video>
+<p class="section-help">Cyan: fitted path · Amber: estimated gaps · Pink target: bounce candidate. Green targets are reviewed bounce points.</p></div>
+<aside id="bounce-review" class="bounce-review" hidden aria-labelledby="bounce-review-title">
+<div class="studio-toolbar"><h3 id="bounce-review-title">Bounce review</h3><span id="bounce-kind" class="muted"></span></div>
+<div id="clip-decision" class="clip-decision review" role="status" aria-live="polite"><strong id="clip-decision-label">REVIEW NEEDED</strong><p id="clip-decision-reason"></p><small id="clip-decision-detail"></small></div>
+<label for="bounce-event">Bounce<select id="bounce-event" aria-label="Choose bounce"></select></label>
+<p id="bounce-evidence" class="section-help"></p>
+<div class="bounce-image-stage"><img id="bounce-image" alt="Exact source frame around the bounce contact point" hidden><span id="bounce-cross" aria-hidden="true" hidden></span><p id="bounce-image-empty">Finding bounce candidates…</p></div>
+<p id="bounce-frame-label" class="bounce-frame-label"></p>
+<div class="bounce-frame-controls"><button id="review-bounce-prev" disabled>−1 frame</button><button id="bounce-home" disabled>Bounce frame</button><button id="review-bounce-next" disabled>+1 frame</button></div>
+<div class="row"><label for="bounce-zoom">View<select id="bounce-zoom"><option value="2">Zoomed</option><option value="4">Closer</option><option value="1">Wider</option><option value="full">Full frame</option></select></label><a id="bounce-download" download="bounce-frame.jpg" hidden>Download frame</a></div>
+<p class="section-help">Check the true ground contact, then click its point. Step through source frames and save the first real bounce. The pitch line and sidelines are drawn over the source frame.</p>
+<div class="bounce-review-actions"><button id="bounce-confirm" disabled>Save this bounce frame</button><button id="bounce-add" disabled>Add bounce from video</button><button id="bounce-update-video" disabled>Update video marker</button></div>
+<p id="bounce-message" class="section-help" role="status" aria-live="polite"></p>
+</aside></div><img id="tracking" hidden alt=""></section>
+<section id="delivery-decisions" hidden>
+<h2>Delivery decisions</h2>
+<div class="decision-rules" aria-label="First bounce rule">
+  <div class="rule legal"><span>First bounce on the batter’s side, inside the pitch sidelines</span><strong>FAIR DELIVERY</strong></div>
+  <div class="rule no_ball"><span>First bounce on the bowler’s side or outside either sideline</span><strong>NO-BALL</strong></div>
+</div>
+<div id="breakdown"></div><div id="decisions"></div></section>
+<div hidden><button id="cancel-review"></button><button id="review-recording"></button><button id="auto-camera"></button><select id="decision-mode"></select></div>
+</main><script src="app.js?v=bounce-decisions-1"></script><script src="bounce_review.js?v=bounce-decisions-1"></script></body></html>
+

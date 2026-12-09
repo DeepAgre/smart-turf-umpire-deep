@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ball Annotation Studio</title><link rel="stylesheet" href="annotate.css?v=locked-split-1"></head>
+<body>
+<header><div><strong>Ball Annotation Studio</strong><span>Teach the detector what a lime-green ball looks like</span></div><a href="/app/">Back to ball tracking</a></header>
+<main>
+<section class="source-panel">
+  <div class="controls"><label>Load a video from this device<input id="upload" type="file" accept="video/*"></label><label>Or choose a saved recording<select id="videos"><option value="">Loading library…</option></select></label><button id="load">Load frames</button></div>
+  <p id="video-info" class="muted">Choose a recording. Its frames open here directly.</p>
+  <p id="recording-role" class="muted" role="status"></p>
+  <details id="range-settings"><summary>Frame range and recording group</summary>
+    <div class="controls"><label>Start (seconds)<input id="range-start" type="number" min="0" step="0.01" value="0"></label><label>End (seconds)<input id="range-end" type="number" min="0" step="0.01" value="5"></label><button id="apply-range" disabled>Load this range</button><label>Jump to time (seconds)<input id="jump-time" type="number" min="0" step="0.01" value="0"></label><button id="jump" disabled>Go to frame</button></div>
+    <label class="group-label">Recording group <input id="group" maxlength="160" placeholder="e.g. turf-A-match-01 (optional)"></label>
+    <p class="muted">Clips from the same recording or match stay together. A group fixed by the saved training plan is read-only.</p>
+  </details>
+</section>
+<section id="annotation-panel">
+  <div class="frame-heading"><div><h1>Label the visible ball</h1><p id="frame-time">No frame loaded</p></div><label>Zoom <select id="zoom"><option value="1">Fit</option><option value="2">2×</option><option value="4">4×</option></select></label></div>
+  <p class="muted">Drag a tight rectangle around the ball. Use zoom for tiny balls. If you cannot tell whether it is the ball, skip with +1 frame.</p>
+  <div class="label-stage" id="stage"><canvas id="label-canvas" hidden aria-label="Video frame. Drag a rectangle around the visible ball."></canvas><p id="empty">Load a recording to begin.</p></div>
+  <div class="controls action-bar"><button id="prev-frame" disabled>−1 frame</button><button id="next-frame" disabled>+1 frame</button><button id="save-ball" class="primary" disabled>Save annotation → next</button><button id="save-negative" disabled>No ball visible → next</button><button id="clear-box" disabled>Clear box</button><button id="stop" disabled>Stop &amp; save progress</button><button id="resume" class="primary" hidden>Resume labeling</button></div>
+  <p id="label-status" role="status" aria-live="polite">Every saved annotation is stored immediately.</p>
+  <p class="muted"><span id="range-progress"></span> <span id="saved-label"></span></p>
+</section>
+<section id="training-panel">
+  <h2>Use the labels you have saved</h2>
+  <p><strong id="positive-count">0</strong> ball frames · <strong id="negative-count">0</strong> no-ball frames · <strong id="group-count">0</strong> recording groups</p>
+  <p id="split-counts" class="muted"></p>
+  <p id="readiness" class="muted">Checking saved labels…</p>
+  <p class="muted">You can stop halfway. Unlabeled frames and unfinished boxes are left out of training. Each run takes a fixed copy of your saved labels.</p>
+  <div class="controls"><label for="training-seed">Starting weights</label><select id="training-seed"><option value="friend-pilot">Friend’s YOLO26s fine-tune</option><option value="base">Original YOLO26s base</option></select></div>
+  <p class="muted">The earlier friend checkpoint is the starting point. The saved plan fixes which recordings train and which validate. Inspect those counts before a GPU run. Each run saves a separate candidate and preserves the current tracker.</p>
+  <p class="muted">Next priority: label the first visible ball at release, small distant flight, bounce, bat contact, and the outgoing shot toward the boundary. New training runs add focused ball crops and mild blur to training images; validation frames stay original.</p>
+  <div class="controls"><button id="export" disabled>Download labels + GPU notebooks</button><button id="train" disabled>Train saved labels on this computer</button><button id="cancel-training" hidden>Cancel training</button></div>
+  <p id="device" class="muted"></p><p id="training-status" role="status"></p>
+  <details id="training-details" hidden><summary>Training log</summary><pre id="training-log"></pre></details>
+  <p class="muted">Training produces a separate candidate model. We must compare it with the current model on untouched clips before using it for tracking.</p>
+</section>
+<details class="guide"><summary>Exactly what to label for better tracking on new clips</summary>
+  <ol>
+    <li><strong>Training footage:</strong> existing daytime labels and night-time <code>turf.mp4</code> labels, plus new flights in <code>turf2.mp4</code> and <code>d3.mp4</code>. These are fixed as training, including the previous 73 night-time frames.</li>
+    <li><strong>Draw around the ball only.</strong> Include its visible blur, with very little padding. Exclude hands, bats, shadows and grass. For partial occlusion, box only the visible ball. Skip ambiguous frames and frames with multiple indistinguishable balls.</li>
+    <li><strong>Add honest negatives.</strong> Use No ball visible only when the ball is absent or fully hidden. Include frames with green equipment, yellow stumps, shoes and scoreboard dots. If a real ball is also visible, label the ball instead.</li>
+    <li><strong>Validation:</strong> label short flights in the Phoenix Premier League recording. These check the model and do not teach it. Training waits until that recording has visible-ball labels.</li>
+    <li><strong>Final testing:</strong> reserve another match or recording session. A different moment from the same session is not independent. Final-test and unassigned images are excluded from training downloads.</li>
+  </ol>
+  <p>Training batches: <a href="/app/annotate.html?video_id=upload%3Aturf2.mp4&amp;start=116&amp;end=117.5">turf2.mp4 · 116–117.5 s</a> · <a href="/app/annotate.html?video_id=upload%3Ad3.mp4&amp;start=2.9&amp;end=4.9">d3.mp4 · 2.9–4.9 s</a>. Validation batch: <a href="/app/annotate.html?video_id=upload%3APhoenix_Premier_League_Season_3_Final_Ganesh_Gladiators_Vs_Shripad_Strikers_00-05-00-00-08-00.mp4&amp;start=32.4&amp;end=34">Phoenix · 32.4–34 s</a>.</p>
+  <p class="muted">This trains ball detection. Tracking quality also depends on linking detections over time. No model can guarantee a correct detection in every unseen or fully obscured frame.</p>
+</details>
+</main><script src="annotate.js?v=locked-split-1"></script>
+</body></html>
