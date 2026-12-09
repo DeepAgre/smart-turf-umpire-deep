@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "release_point": [
+    651.846647047338,
+    780.6271255527101
+  ],
+  "batsman_point": [
+    1691.9163058100496,
+    1023.135819162982
+  ],
+  "rule": "underarm_turf_first_bounce",
+  "p1": [
+    741.742115040899,
+    854.8431481661985
+  ],
+  "p2": [
+    1082.5086565048628,
+    823.4842653717668
+  ],
+  "bowler_reference": [
+    651.846647047338,
+    780.6271255527101
+  ],
+  "bowler_is_positive": false,
+  "line_convention": "review",
+  "band_px": 6.0,
+  "verified": true,
+  "source": "dashboard",
+  "notes": "",
+  "video": "datasets/new dataset/videos/batch_02/turf2.mp4",
+  "image_size": [
+    1920,
+    1080
+  ],
+  "created_at": "2026-12-02T19:14:39",
+  "reference_frame": 0,
+  "pitch": [
+    [
+      503.41459524401637,
+      790.0347903910397
+    ],
+    [
+      800.2786988506597,
+      771.2194607143806
+    ],
+    [
+      1908.292606678272,
+      974.006902785039
+    ],
+    [
+      1475.5400049418272,
+      1072.264735540925
+    ]
+  ],
+  "pitch_complete": false
+}

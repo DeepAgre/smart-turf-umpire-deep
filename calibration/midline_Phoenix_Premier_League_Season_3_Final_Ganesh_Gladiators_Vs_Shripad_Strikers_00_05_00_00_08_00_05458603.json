@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "release_point": [
+    948.5012017193085,
+    580.8934595510126
+  ],
+  "batsman_point": [
+    1434.1518524271023,
+    832.9880060013079
+  ],
+  "rule": "underarm_turf_first_bounce",
+  "p1": [
+    933.8187401862821,
+    668.9910353788015
+  ],
+  "p2": [
+    1311.0450595732664,
+    664.4732109773764
+  ],
+  "bowler_reference": [
+    948.5012017193085,
+    580.8934595510126
+  ],
+  "bowler_is_positive": false,
+  "line_convention": "review",
+  "band_px": 6.0,
+  "verified": true,
+  "source": "dashboard",
+  "notes": "",
+  "video": "upload:Phoenix_Premier_League_Season_3_Final_Ganesh_Gladiators_Vs_Shripad_Strikers_00-05-00-00-08-00.mp4",
+  "image_size": [
+    1920,
+    1080
+  ],
+  "created_at": "2026-12-07T16:45:20",
+  "reference_frame": 0,
+  "pitch": [
+    [
+      854.7593319315249,
+      583.1523717517251
+    ],
+    [
+      1042.243071507092,
+      578.6345473503001
+    ],
+    [
+      1753.7777457999064,
+      812.657796194895
+    ],
+    [
+      1114.5259590542985,
+      853.3182158077207
+    ]
+  ],
+  "pitch_complete": false
+}

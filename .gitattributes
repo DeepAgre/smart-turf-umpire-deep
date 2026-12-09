@@ -1,0 +1,2 @@
+results/ball_training/annotation_325eec91c81b4868a3a6336e7ef3c5a8/candidate/weights/best.pt filter=lfs diff=lfs merge=lfs -text
+results/ball_training/annotation_7f350d82f9d7447692ffa7940fc3905b/candidate/weights/best.pt filter=lfs diff=lfs merge=lfs -text

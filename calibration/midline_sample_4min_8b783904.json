@@ -1,0 +1,34 @@
+{
+  "p1": [
+    494,
+    440
+  ],
+  "p2": [
+    934,
+    462
+  ],
+  "release_point": [
+    875,
+    315
+  ],
+  "bowler_reference": [
+    900,
+    355
+  ],
+  "batsman_point": [
+    245,
+    625
+  ],
+  "verified": true,
+  "band_px": 2,
+  "line_convention": "review",
+  "video": "sample_4min.mp4",
+  "image_size": [
+    1280,
+    720
+  ],
+  "reference_frame": 330,
+  "source": "Manual recording calibration",
+  "version": 2,
+  "notes": "Release and batting positions are approximate. Verify the five points if the view changes."
+}
