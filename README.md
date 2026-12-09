@@ -7,7 +7,7 @@ The older whole-recording delivery-analysis engine remains in the codebase.
 
 ## Run the app
 
-Requirements: Windows, Python 3.10 or newer, and the default YOLO26s detector checkpoint at `models/yolo26s.pt`.
+Requirements: Windows and Python 3.10 or newer. The default YOLO26s clip-tracking checkpoint is included at `models/yolo26s.pt`.
 
 Create an environment and install dependencies:
 
@@ -96,14 +96,14 @@ For a local command-line run from a prepared snapshot:
 | `umpire/` | Active tracking, calibration, bounce fitting, decisions, and CLI |
 | `calibration/` | Saved camera and recording calibrations; keep these files |
 | `sessions/` | Uploaded videos, analysis results, and evidence; generated locally and intentionally excluded from Git |
-| `models/` | Local model checkpoints; weights are excluded from Git |
+| `models/` | Included default YOLO26s and V2 checkpoints, plus a checkpoint manifest |
 | `data_prep/` | Dataset preparation, evaluation, and training tools |
 | `third_party/tracknet_v3/` | Pinned MIT network definitions for the separate temporal-detector experiment |
 | `legacy_scripts/` | Standalone historical inspection, annotation, and training scripts |
 | `backend/analyze_match.py`, `backend/no_ball_classifier.py`, `backend/pitch_setup.py` | Standalone earlier analysis and calibration utilities |
 | `docs/archive/` | Historical handover and detector-comparison notes, retained for reference |
 
-`datasets/`, `new_dataset/`, `results/`, and `runs/` are local working-data locations and are excluded from Git. The application creates `sessions/` and per-recording calibration files as it runs. Preserve those directories when cleaning or sharing a checkout.
+`datasets/`, `new_dataset/`, `results/`, and `runs/` are local working-data locations and are excluded from Git except for the explicitly tracked comparison checkpoints under `results/ball_training/`. The application creates `sessions/` and per-recording calibration files as it runs. The public source release does not contain private recordings, annotations, or per-recording calibrations.
 
 ## Models and configuration
 
@@ -129,7 +129,7 @@ The COCO-based fine-tuning run is documented in
 [Round 4 evaluation](docs/coco_round4_evaluation.md). The app offers its selected
 tracking candidate for explicit comparison and keeps the COCO base as default.
 
-The default clip-tracking checkpoint is `models/yolo26s.pt`. Checkpoints are not included in Git; copy the required weights into `models/` on a fresh checkout. The V2 option uses `models/ball_v2_best.pt`. The experimental V6 review option expects `results/ball_training/ball_v6_verified/weights/best.pt` and is unavailable unless that file is present.
+The default clip-tracking checkpoint is the included `models/yolo26s.pt`; the V2 option uses the included `models/ball_v2_best.pt`. Selected Kaggle round 2, round 3, and COCO round 4 comparison weights are also included. See [Model manifest](models/MODEL_MANIFEST.md) for exact paths and SHA-256 hashes. The friend-pilot and V6 options require separate checkpoints and are unavailable in this public release.
 
 Runtime defaults are in `config.yaml`. The detector selects CUDA when PyTorch can see a CUDA GPU and falls back to CPU otherwise. Model choice and GPU availability affect analysis speed; they do not change the calibration requirement.
 
